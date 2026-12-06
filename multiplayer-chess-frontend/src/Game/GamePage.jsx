@@ -17,6 +17,7 @@ export function GamePage() {
   const navigate = useNavigate()
   const [showResignConfirm, setShowResignConfirm] = useState(false)
   const [showUndoConfirm, setShowUndoConfirm] = useState(false)
+  const [copied, setCopied] = useState(false)
 
   const {
     playerId,
@@ -25,7 +26,6 @@ export function GamePage() {
     roomStatus,
     assignedColor,
     gameOverInfo,
-    opponentDisconnected,
     moveHistory,
     whiteUndoUsed,
     blackUndoUsed,
@@ -82,21 +82,32 @@ export function GamePage() {
     sendUndo(roomId, playerId)
   }
 
+  const copyRoomId = async () => {
+    if (!roomId) return
+    try {
+      await navigator.clipboard.writeText(roomId)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    } catch (err) {
+      console.error('Failed to copy room ID', err)
+    }
+  }
+
   const getGameOverMessage = () => {
     if (!gameOverInfo) return null
 
     const { gameStatus, reason, winnerPlayerId } = gameOverInfo
 
     if (gameStatus === 'STALEMATE' || gameStatus === 'DRAW_FIFTY_MOVE') {
-      return { title: "It's a Draw!", subtitle: reason === 'FIFTY_MOVE_RULE' ? 'Fifty-move rule' : 'Stalemate', isDraw: true }
+      return { title: 'Draw', subtitle: reason === 'FIFTY_MOVE_RULE' ? 'Fifty-move rule' : 'Stalemate', isDraw: true }
     }
 
     const youWon = winnerPlayerId === playerId
     return {
-      title: youWon ? '🏆 You Win!' : '😢 You Lose',
+      title: youWon ? 'Victory' : 'Defeat',
       subtitle: reason === 'CHECKMATE' ? 'Checkmate'
-              : reason === 'RESIGN'    ? 'Opponent resigned'
-              : reason === 'TIMEOUT'   ? 'Time out'
+              : reason === 'RESIGN'    ? (youWon ? 'Opponent resigned' : 'You resigned')
+              : reason === 'TIMEOUT'   ? (youWon ? 'Opponent ran out of time' : 'You ran out of time')
               : reason,
       isDraw: false,
       youWon,
@@ -111,64 +122,73 @@ export function GamePage() {
   const opponentColor = assignedColor === 'WHITE' ? 'BLACK' : 'WHITE'
 
   return (
-    <div className="min-h-screen bg-primary text-white">
-      <div className="mx-auto w-full max-w-[1600px] p-4 sm:p-6 flex flex-col gap-4">
+    <div className="text-ink">
+      <div className="mx-auto w-full max-w-[1400px] px-4 py-4 sm:px-6 sm:py-5 flex flex-col gap-4">
 
         {/* Top bar */}
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="text-xl shrink-0">♟</span>
-            <span className="text-sm text-gray-500 hidden sm:inline">Room</span>
-            <code className="text-xs sm:text-sm font-mono text-accent-light truncate">{roomId}</code>
-          </div>
-
+        <header className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-2 shrink-0">
-            <button
-              onClick={() => setShowUndoConfirm(true)}
-              disabled={!canUndo}
-              title={myUndoUsed ? "You've already used your undo" : 'Take back your last move (one-time use)'}
-              className="text-sm px-4 py-2 rounded-lg border border-accent/30 text-accent-light hover:bg-accent/10 hover:border-accent/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent"
-            >
-              Undo
-            </button>
-
-            <button
-              onClick={() => setShowResignConfirm(true)}
-              className="text-sm px-4 py-2 rounded-lg border border-red-500/30 text-red-400 hover:bg-red-500/10 hover:border-red-500/60 transition-colors"
-            >
-              Resign
-            </button>
+            <span className="h-2.5 w-2.5 rounded-full bg-accent-light animate-pulse" />
+            <span className="text-xl font-black">Live Game</span>
+            <span className="hidden sm:inline chip py-1 px-2.5 text-sm">⏱ 10 min</span>
           </div>
-        </div>
 
-        {/* Status banners */}
-        <GameStatusBanner />
-
-        {opponentDisconnected && (
-          <div className="text-center py-2 px-4 rounded-lg font-semibold text-sm bg-yellow-500/10 border border-yellow-500/40 text-yellow-400">
-            ⚠️ Opponent disconnected — waiting for them to reconnect…
-          </div>
-        )}
+          <button
+            onClick={copyRoomId}
+            title="Copy room ID"
+            className="flex items-center gap-2 min-w-0 rounded-full border border-line bg-surface/70 pl-3 pr-1.5 py-1.5 hover:border-accent/40 transition-colors"
+          >
+            <span className="eyebrow hidden sm:inline">Room</span>
+            <code className="text-xs sm:text-sm font-mono text-accent-light truncate max-w-[40vw] sm:max-w-xs">{roomId}</code>
+            <span className={`text-xs rounded-full px-2 py-0.5 ${copied ? 'bg-emerald-400/15 text-emerald-300' : 'bg-white/5 text-ink-dim'}`}>
+              {copied ? '✓' : 'Copy'}
+            </span>
+          </button>
+        </header>
 
         {/* Board + sidebar */}
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-5 lg:gap-6 items-start">
 
           <div
             className="flex flex-col gap-3 mx-auto w-full"
-            style={{ maxWidth: 'min(100%, calc(100vh - 17rem))' }}
+            style={{ maxWidth: 'min(100%, calc(100vh - 15rem))' }}
           >
             <PlayerTimer color={opponentColor} />
 
-            <div className="rounded-2xl border border-white/8 bg-surface p-2 sm:p-3 shadow-2xl">
+            <div className="rounded-2xl p-1.5 sm:p-2 bg-gradient-to-b from-[#3a2f24] to-[#241d16] shadow-[0_30px_70px_-25px_rgba(0,0,0,0.9)] ring-1 ring-black/50">
               <ChessBoard onMove={handleMove} />
             </div>
 
             <PlayerTimer color={assignedColor} />
           </div>
 
-          <div className="lg:h-[calc(100vh-14rem)] lg:min-h-80">
-            <MoveHistory />
-          </div>
+          <aside className="flex flex-col gap-4 lg:h-[calc(100vh-5.5rem)] lg:min-h-96">
+            <GameStatusBanner />
+
+            <div className="flex-1 min-h-0">
+              <MoveHistory />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 shrink-0">
+              <button
+                onClick={() => setShowUndoConfirm(true)}
+                disabled={!canUndo}
+                title={myUndoUsed ? "You've already used your undo" : 'Take back your last move (one-time use)'}
+                className="btn btn-ghost"
+              >
+                ↶ Undo
+                <span className="text-[0.7rem] font-normal text-ink-faint">{myUndoUsed ? 'used' : '1 left'}</span>
+              </button>
+
+              <button
+                onClick={() => setShowResignConfirm(true)}
+                disabled={roomStatus !== 'IN_PROGRESS'}
+                className="btn btn-danger"
+              >
+                ⚑ Resign
+              </button>
+            </div>
+          </aside>
 
         </div>
 
@@ -176,21 +196,15 @@ export function GamePage() {
 
       {/* Resign confirmation */}
       <Modal isOpen={showResignConfirm} onClose={() => setShowResignConfirm(false)}>
-        <h2 className="text-xl font-bold text-center mb-2">Resign this game?</h2>
-        <p className="text-gray-400 text-center text-sm mb-6">
-          This counts as a loss and can't be undone.
+        <h2 className="text-2xl font-black text-center mb-2">Resign this game?</h2>
+        <p className="text-ink-dim text-center text-sm mb-7">
+          This counts as a loss and can’t be undone.
         </p>
         <div className="flex gap-3">
-          <button
-            onClick={() => setShowResignConfirm(false)}
-            className="flex-1 py-2.5 rounded-lg border border-gray-700 text-gray-300 hover:bg-white/5 transition-colors"
-          >
-            Cancel
+          <button onClick={() => setShowResignConfirm(false)} className="btn btn-ghost flex-1" autoFocus>
+            Keep playing
           </button>
-          <button
-            onClick={handleResign}
-            className="flex-1 py-2.5 rounded-lg bg-red-500/15 border border-red-500/40 text-red-400 hover:bg-red-500/25 transition-colors font-semibold"
-          >
+          <button onClick={handleResign} className="btn flex-1 bg-red-500/90 hover:bg-red-500 text-white">
             Resign
           </button>
         </div>
@@ -198,44 +212,56 @@ export function GamePage() {
 
       {/* Undo confirmation */}
       <Modal isOpen={showUndoConfirm} onClose={() => setShowUndoConfirm(false)}>
-        <h2 className="text-xl font-bold text-center mb-2">Undo your last move?</h2>
-        <p className="text-gray-400 text-center text-sm mb-6">
-          Each player only gets one undo per game. This can't be undone.
+        <h2 className="text-2xl font-black text-center mb-2">Take back your move?</h2>
+        <p className="text-ink-dim text-center text-sm mb-7">
+          Each player gets one undo per game. After this, you won’t have any left.
         </p>
         <div className="flex gap-3">
-          <button
-            onClick={() => setShowUndoConfirm(false)}
-            className="flex-1 py-2.5 rounded-lg border border-gray-700 text-gray-300 hover:bg-white/5 transition-colors"
-          >
+          <button onClick={() => setShowUndoConfirm(false)} className="btn btn-ghost flex-1">
             Cancel
           </button>
-          <button
-            onClick={handleUndo}
-            className="flex-1 py-2.5 rounded-lg bg-accent/15 border border-accent/40 text-accent-light hover:bg-accent/25 transition-colors font-semibold"
-          >
-            Undo
+          <button onClick={handleUndo} className="btn btn-primary flex-1" autoFocus>
+            Undo move
           </button>
         </div>
       </Modal>
 
-      {/* Winner Alert Overlay */}
+      {/* Game over overlay */}
       {gameOver && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-surface border border-gray-700 rounded-2xl p-10 text-white text-center shadow-2xl max-w-sm w-full">
+          <div className="card shadow-2xl shadow-black/60 animate-pop relative overflow-hidden p-9 sm:p-10 text-center max-w-sm w-full">
 
-            <div className="text-6xl mb-4">
-              {gameOver.isDraw ? '🤝' : gameOver.youWon ? '🏆' : '😢'}
+            <div
+              className={`absolute inset-x-0 -top-24 h-48 blur-3xl opacity-60 pointer-events-none
+                ${gameOver.isDraw ? 'bg-sky-400/30' : gameOver.youWon ? 'bg-accent/50' : 'bg-red-500/25'}`}
+            />
+
+            <div className="relative">
+              <div className={`mx-auto mb-5 h-20 w-20 rounded-2xl flex items-center justify-center text-5xl
+                ${gameOver.isDraw
+                  ? 'bg-sky-400/10 ring-1 ring-sky-400/30'
+                  : gameOver.youWon
+                    ? 'bg-gradient-to-b from-accent-light to-accent text-white shadow-lg shadow-accent/30'
+                    : 'bg-white/5 ring-1 ring-line text-ink-dim'}`}
+              >
+                {gameOver.isDraw ? '½' : gameOver.youWon ? '♔' : '♚'}
+              </div>
+
+              <p className="eyebrow mb-1">{gameOver.subtitle}</p>
+              <h2 className="text-4xl font-black mb-2">{gameOver.title}</h2>
+              <p className="text-ink-dim text-sm mb-8">
+                {gameOver.isDraw
+                  ? 'Well played on both sides.'
+                  : gameOver.youWon
+                    ? 'Nicely done — that one’s yours.'
+                    : 'Shake it off and go again.'}
+                {' '}{moveHistory.length > 0 && <>Game lasted {Math.ceil(moveHistory.length / 2)} moves.</>}
+              </p>
+
+              <button onClick={() => navigate('/')} className="btn btn-primary w-full py-3.5" autoFocus>
+                Back to lobby
+              </button>
             </div>
-
-            <h2 className="text-3xl font-bold mb-2">{gameOver.title}</h2>
-            <p className="text-gray-400 mb-8">{gameOver.subtitle}</p>
-
-            <button
-              onClick={() => navigate('/')}
-              className="w-full py-3 rounded-xl bg-accent hover:bg-accent-light font-semibold transition-colors"
-            >
-              Back to Lobby
-            </button>
 
           </div>
         </div>

@@ -4,6 +4,7 @@ import { LandingPage } from './components/Room/LandingPage'
 import { GamePage } from './Game/GamePage'
 
 import { WebSocketProvider } from './context/WebSocketContext'
+import { AppShell } from './components/UI/AppShell'
 
 export default function App() {
 
@@ -13,6 +14,7 @@ export default function App() {
 
       <WebSocketProvider>
 
+        <AppShell>
         <Routes>
           <Route path="/" element={<LandingPage />} />
 
@@ -21,6 +23,7 @@ export default function App() {
             element={<GamePage />}
           />
         </Routes>
+        </AppShell>
 
       </WebSocketProvider>
 

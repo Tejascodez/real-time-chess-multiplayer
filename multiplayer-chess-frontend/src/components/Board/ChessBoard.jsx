@@ -5,10 +5,10 @@ import { useChessGame } from '../../hooks/useChessGame'
 import { findKingSquare } from '../../utils/chessUtils'
 import { PromotionModal } from './PromotionModal'
 
-const LAST_MOVE_COLOR    = 'rgba(124, 58, 237, 0.28)'
-const SELECTED_COLOR     = 'rgba(124, 58, 237, 0.45)'
-const LEGAL_DOT_COLOR    = 'rgba(34, 197, 94, 0.7)'
-const LEGAL_CAPTURE_RING = 'rgba(34, 197, 94, 0.8)'
+const LAST_MOVE_COLOR    = 'rgba(230, 189, 80, 0.42)'
+const SELECTED_COLOR     = 'rgba(230, 189, 80, 0.62)'
+const LEGAL_DOT_COLOR    = 'rgba(30, 24, 16, 0.28)'
+const LEGAL_CAPTURE_RING = 'rgba(30, 24, 16, 0.32)'
 
 export function ChessBoard({ onMove }) {
   const { fen, errorMessage, moveHistory, inCheck, currentTurn, assignedColor } = useGameStore()
@@ -68,8 +68,8 @@ export function ChessBoard({ onMove }) {
       styles[square] = {
         ...styles[square],
         backgroundImage: isCapture
-          ? `radial-gradient(circle, transparent 52%, ${LEGAL_CAPTURE_RING} 54%, ${LEGAL_CAPTURE_RING} 72%, transparent 74%)`
-          : `radial-gradient(circle, ${LEGAL_DOT_COLOR} 30%, transparent 32%)`,
+          ? `radial-gradient(circle, transparent 60%, ${LEGAL_CAPTURE_RING} 62%)`
+          : `radial-gradient(circle, ${LEGAL_DOT_COLOR} 26%, transparent 28%)`,
         backgroundRepeat: 'no-repeat',
         backgroundPosition: 'center',
       }
@@ -142,10 +142,12 @@ export function ChessBoard({ onMove }) {
     onSquareClick,
     canDragPiece: canDrag,
     squareStyles,
-    darkSquareStyle: { backgroundColor: '#9c7a54' },
-    lightSquareStyle: { backgroundColor: '#f0e2c6' },
-    dropSquareStyle: { boxShadow: 'inset 0 0 0 3px rgba(124, 58, 237, 0.65)' },
-    boardStyle: { borderRadius: 10, overflow: 'hidden' },
+    darkSquareStyle: { backgroundColor: '#a77b55' },
+    lightSquareStyle: { backgroundColor: '#ecdcbc' },
+    dropSquareStyle: { boxShadow: 'inset 0 0 0 4px rgba(255, 248, 230, 0.75)' },
+    boardStyle: { borderRadius: 12, overflow: 'hidden' },
+    darkSquareNotationStyle: { color: '#ecdcbc', fontWeight: 600 },
+    lightSquareNotationStyle: { color: '#a77b55', fontWeight: 600 },
     animationDurationInMs: 200,
   }
 
@@ -153,20 +155,9 @@ export function ChessBoard({ onMove }) {
     <div className="relative">
       {/* Error Message */}
       {errorMessage && (
-        <div
-          className="
-            absolute
-            -top-10
-            left-0
-            right-0
-            text-center
-            text-red-400
-            text-sm
-            font-medium
-            animate-pulse
-            z-10
-          "
-        >
+        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-10 animate-fade-up
+                        rounded-full bg-red-500/95 text-white text-sm font-semibold
+                        px-4 py-1.5 shadow-lg shadow-black/40 whitespace-nowrap">
           {errorMessage}
         </div>
       )}

@@ -5,7 +5,7 @@ import SockJS from 'sockjs-client/dist/sockjs'
 import { useGameStore } from '../store/gameStore'
 import { useNavigate } from 'react-router-dom'
 
-const WS_URL = 'http://localhost:8080/ws/chess'
+const WS_URL = `${import.meta.env.VITE_BACKEND_URL}/ws/chess`;
 
 export function useWebSocket() {
 

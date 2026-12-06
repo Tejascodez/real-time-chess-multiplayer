@@ -4,7 +4,7 @@ import { useGameStore } from '../../store/gameStore'
 
 export function WaitingRoom() {
 
-  const { roomId, assignedColor } = useGameStore()
+  const { roomId, assignedColor, username } = useGameStore()
   const navigate = useNavigate()
   const [copied, setCopied] = useState(false)
 
@@ -24,61 +24,65 @@ export function WaitingRoom() {
   // Prevent rendering before room exists
   if (!roomId) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-primary text-white">
-        Loading room...
+      <div className="min-h-[85vh] flex flex-col items-center justify-center gap-4 text-ink-dim">
+        <span className="h-8 w-8 rounded-full border-2 border-accent/30 border-t-accent animate-spin" />
+        Loading room…
       </div>
     )
   }
 
+  const isWhite = assignedColor === 'WHITE'
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-primary p-4 sm:p-6">
+    <div className="min-h-[85vh] flex items-center justify-center p-4 sm:p-6">
 
-      <div className="w-full max-w-md rounded-[20px] border border-white/8 bg-surface p-8 sm:p-10 text-center shadow-2xl">
+      <div className="card animate-fade-up w-full max-w-md p-8 sm:p-10 text-center">
 
-        {/* Spinner */}
-        <div className="mx-auto mb-6 h-16 w-16 rounded-full border-4 border-accent border-t-transparent animate-spin" />
+        {/* Pulsing piece */}
+        <div className="relative mx-auto mb-7 h-20 w-20">
+          <span className="absolute inset-0 rounded-full bg-accent/20 animate-ping [animation-duration:2s]" />
+          <span className="absolute inset-0 rounded-full border border-accent/40" />
+          <span className="relative flex h-full w-full items-center justify-center rounded-full bg-surface-2 text-4xl">
+            {isWhite ? '♔' : '♚'}
+          </span>
+        </div>
 
-        <h2 className="text-2xl font-bold mb-2">
-          Waiting for opponent
+        <p className="eyebrow mb-2">Room created</p>
+        <h2 className="text-3xl font-black mb-2">
+          Waiting for an opponent
         </h2>
 
-        <p className="text-gray-400 mb-6">
-          You are playing as{' '}
-          <span className="text-white font-semibold">
-            {assignedColor === 'WHITE' ? '♔ White' : '♚ Black'}
+        <p className="text-ink-dim mb-8">
+          {username ? <>{username}, you</> : 'You'}’ll play as{' '}
+          <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-semibold align-middle
+            ${isWhite ? 'bg-ink text-primary' : 'bg-black text-ink ring-1 ring-line'}`}>
+            {isWhite ? 'White' : 'Black'}
           </span>
         </p>
 
         {/* Room ID */}
-        <div className="rounded-xl bg-primary border border-white/6 p-4 mb-4">
-
-          <p className="text-sm text-gray-400 mb-2">
-            Share this Room ID
-          </p>
-
-          <div className="flex items-center gap-2">
-
-            <code className="flex-1 text-accent-light font-mono text-sm break-all text-left">
+        <div className="text-left">
+          <p className="eyebrow mb-2">Share this room ID</p>
+          <div className="flex items-stretch gap-2">
+            <code className="field flex-1 flex items-center font-mono text-sm text-accent-light break-all select-all">
               {roomId}
             </code>
-
             <button
               onClick={copyRoomId}
-              className="text-gray-400 hover:text-white transition-colors text-sm px-2 shrink-0"
+              className={`btn min-w-[92px] ${copied ? 'btn-ghost text-emerald-400 border-emerald-400/40' : 'btn-primary'}`}
             >
-              {copied ? 'Copied ✓' : 'Copy'}
+              {copied ? '✓ Copied' : 'Copy'}
             </button>
-
           </div>
         </div>
 
-        <p className="text-gray-600 text-sm mb-6">
-          Game starts automatically when opponent joins
+        <p className="text-ink-faint text-sm mt-6 mb-8">
+          The game starts automatically when your friend joins.
         </p>
 
         <button
           onClick={() => navigate('/')}
-          className="text-sm text-gray-500 hover:text-white transition-colors"
+          className="text-sm text-ink-faint hover:text-ink transition-colors"
         >
           ← Leave room
         </button>
